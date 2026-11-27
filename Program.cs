@@ -94,6 +94,7 @@ namespace SpaceInvaders
             }
         }
 
+        /*
         static void MovePlayerLeft()
         {
             int playerPosition = 0;
@@ -104,8 +105,13 @@ namespace SpaceInvaders
                     playerPosition = i;
                 }
             }
-            playerLayer[playerPosition] = ' ';
-            playerLayer[playerPosition + 1] = 'P';
+            if (playerPosition <= playerLayer.Length && playerPosition >= 0)
+            {
+                Console.SetCursorPosition(playerPosition, map.GetLength(0));
+                Console.Write("");
+                Console.SetCursorPosition(playerPosition + 1, map.GetLength(0));
+                Console.Write('P');
+            }
         }
         static void MovePlayerRight()
         {
@@ -117,15 +123,45 @@ namespace SpaceInvaders
                     playerPosition = i;
                 }
             }
-            playerLayer[playerPosition] = ' ';
-            playerLayer[playerPosition - 1] = 'P';
+            if (playerPosition <= playerLayer.Length && playerPosition >= 0)
+            {
+                Console.SetCursorPosition(playerPosition, map.GetLength(0));
+                Console.Write("");
+                Console.SetCursorPosition(playerPosition - 1, map.GetLength(0));
+                Console.Write('P');
+            }
         }
-        static void CalculateCursorPosition()
+        */
+        static void MovePlayerRight()
         {
-            cursorPositionX += map.GetLength(0);
-            cursorPositionY += map.GetLength(1);
-            cursorPositionY += playerLayer.Length;
-            Console.SetCursorPosition(cursorPositionX, cursorPositionY);
+            int playerPosition = Array.IndexOf(playerLayer, 'P');
+
+            if (playerPosition > 0)
+            {
+                playerLayer[playerPosition] = ' ';
+                playerLayer[playerPosition + 1] = 'P';
+
+                Console.SetCursorPosition(playerPosition, map.GetLength(0));
+                Console.Write(' ');
+                Console.SetCursorPosition(playerPosition - 1, map.GetLength(0));
+                Console.Write('P');
+            }
+        }
+
+        static void MovePlayerLeft()
+        {
+            int playerPosition = Array.IndexOf(playerLayer, 'P');
+
+            if (playerPosition >= 0 && playerPosition < playerLayer.Length - 1)
+            {
+                playerLayer[playerPosition] = ' ';
+                playerLayer[playerPosition + 1] = 'P';
+
+                Console.SetCursorPosition(playerPosition, map.GetLength(0));
+                Console.Write(' ');
+                Console.SetCursorPosition(playerPosition + 1, map.GetLength(0));
+                Console.Write('P');
+            }
         }
         static void Main(string[] args)
         {
@@ -144,27 +180,15 @@ namespace SpaceInvaders
                 if (keyInfo.Key == ConsoleKey.D)
                 {
                     MovePlayerLeft();
-                    DisplayMap();
-                    DisplayPlayer();
-                    CalculateCursorPosition();
                 }
                 else if (keyInfo.Key == ConsoleKey.A)
                 {
                     MovePlayerRight();
-                    DisplayMap();
-                    DisplayPlayer();
-                    CalculateCursorPosition();
                 }
                 else if (keyInfo.Key == ConsoleKey.Spacebar)
                 {
                     Bullet();
-                    DisplayMap();
-                    DisplayPlayer();
-                    CalculateCursorPosition();
                 }
-                DisplayMap();
-                DisplayPlayer();
-                CalculateCursorPosition();
             }
         }
 
