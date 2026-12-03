@@ -9,8 +9,6 @@ namespace SpaceInvaders
         static char[,] map = new char[10, 45];
         static char[] playerLayer = new char[45];
         static bool gameRunning = true;
-        static int cursorPositionX = 0;
-        static int cursorPositionY = 0;
         static void GeneratePlayer()
         {
             for (int i = 0; i < playerLayer.Length; i++)
@@ -18,7 +16,7 @@ namespace SpaceInvaders
                 playerLayer[i] = ' ';
             }
 
-            playerLayer[Convert.ToInt32((playerLayer.Length / 2))] = 'P';
+            playerLayer[Convert.ToInt32((playerLayer.Length / 2))] = 'A';
         }
         static void DisplayPlayer()
         {
@@ -74,97 +72,153 @@ namespace SpaceInvaders
                 Console.WriteLine();
             }
         }
-        static void Bullet()
+        static void PlayerAttack()
         {
-            int bulletX = map.GetLength(1) / 2;
-            int bulletY = map.GetLength(0) - 2;
-            
-            bulletY = map.GetLength(0) - 1;
-
-            while (bulletY > 0)
-            {
-
-                map[bulletY, bulletX] = '|';
-
-                Thread.Sleep(250);
-
-                map[bulletY, bulletX] = ' ';
-
-                bulletY--;
-            }
-        }
-
-        /*
-        static void MovePlayerLeft()
-        {
-            int playerPosition = 0;
+            int playerPostion = -1;
             for (int i = playerLayer.Length - 1; i >= 0; i--)
             {
-                if (playerLayer[i] == 'P' && i != playerLayer.Length)
+                if (playerLayer[i] == 'A')
+                {
+                    playerPostion = i;
+                }
+            }
+
+            for (int i = map.GetLength(0); i > 0; i--)
+            {
+                if (playerPostion != -1)
+                {
+                    Console.SetCursorPosition(playerPostion, i - 1);
+                    Console.Write('|');
+                    map[i - 1, playerPostion] = ' ';
+                    Thread.Sleep(100);
+                    Console.SetCursorPosition(playerPostion, i - 1);
+                    Console.Write(' ');
+                }
+            }
+        }
+        static void MoveEnemy()
+        {
+            for (int i = map.GetLength(0) - 2; i >= 0; i--)
+            {
+                for (int j = 0; j < map.GetLength(1); j++)
+                {
+                    if (map[i, j] == '@' && map[i + 1, j] == ' ')
+                    {
+                        map[i, j] = ' ';
+                        map[i + 1, j] = '@';
+
+                        Console.SetCursorPosition(j, i);
+                        Console.Write(' ');
+                        Console.SetCursorPosition(j, i + 1);
+                        Console.Write('@');
+                    }
+                }
+            }
+        }
+        static void MovePlayerLeft()
+        {
+            int playerPosition = -1;
+            for (int i = playerLayer.Length - 1; i >= 0; i--)
+            {
+                if (playerLayer[i] == 'A')
                 {
                     playerPosition = i;
                 }
             }
-            if (playerPosition <= playerLayer.Length && playerPosition >= 0)
+            if (playerPosition < playerLayer.Length - 1 && playerPosition >= 0)
             {
+                playerLayer[playerPosition] = ' ';
+                playerLayer[playerPosition + 1] = 'A';
                 Console.SetCursorPosition(playerPosition, map.GetLength(0));
-                Console.Write("");
+                Console.Write(' ');
                 Console.SetCursorPosition(playerPosition + 1, map.GetLength(0));
-                Console.Write('P');
+                Console.Write('A');
             }
         }
         static void MovePlayerRight()
         {
-            int playerPosition = 0;
+            int playerPosition = -1;
             for (int i = playerLayer.Length - 1; i >= 0; i--)
             {
-                if (playerLayer[i] == 'P' && i != 0)
+                if (playerLayer[i] == 'A')
                 {
                     playerPosition = i;
                 }
             }
-            if (playerPosition <= playerLayer.Length && playerPosition >= 0)
-            {
-                Console.SetCursorPosition(playerPosition, map.GetLength(0));
-                Console.Write("");
-                Console.SetCursorPosition(playerPosition - 1, map.GetLength(0));
-                Console.Write('P');
-            }
-        }
-        */
-        static void MovePlayerRight()
-        {
-            int playerPosition = Array.IndexOf(playerLayer, 'P');
-
-            if (playerPosition > 0)
+            if (playerPosition < playerLayer.Length && playerPosition > 0)
             {
                 playerLayer[playerPosition] = ' ';
-                playerLayer[playerPosition + 1] = 'P';
-
+                playerLayer[playerPosition - 1] = 'A';
                 Console.SetCursorPosition(playerPosition, map.GetLength(0));
                 Console.Write(' ');
                 Console.SetCursorPosition(playerPosition - 1, map.GetLength(0));
-                Console.Write('P');
+                Console.Write('A');
             }
         }
-
-        static void MovePlayerLeft()
+        static void CheckGameWinning()
         {
-            int playerPosition = Array.IndexOf(playerLayer, 'P');
+            int enemyCount = 0;
 
-            if (playerPosition >= 0 && playerPosition < playerLayer.Length - 1)
+            for (int i = 0; i < map.GetLength(0); i++)
             {
-                playerLayer[playerPosition] = ' ';
-                playerLayer[playerPosition + 1] = 'P';
+                for (int j = 0; j < map.GetLength(1); j++)
+                {
+                    if (map[i, j] == '@')
+                    {
+                        enemyCount++;
+                    }
+                }
+            }
 
-                Console.SetCursorPosition(playerPosition, map.GetLength(0));
-                Console.Write(' ');
-                Console.SetCursorPosition(playerPosition + 1, map.GetLength(0));
-                Console.Write('P');
+            if (enemyCount == 0)
+            {
+                gameRunning = false;
+                Console.Clear();
+                Console.WriteLine(" __   __  ___  _   _");
+                Console.WriteLine(" \\ \\ / / / _ \\| | | |");
+                Console.WriteLine("  \\ V / | | | | | | |");
+                Console.WriteLine("   | |  | |_| | |_| |");
+                Console.WriteLine("   |_|   \\___/ \\___/");
+                Console.WriteLine();
+                Console.WriteLine(" __        _____  _   _");
+                Console.WriteLine(" \\ \\      / / _ \\| \\ | |");
+                Console.WriteLine("  \\ \\ /\\ / / | | |  \\| |");
+                Console.WriteLine("   \\ V  V /| |_| | |\\  |");
+                Console.WriteLine("    \\_/\\_/  \\___/|_| \\_|");
+            }
+        }
+        static void CheckGameLosing()
+        {
+            bool anyArrivedEnemy = false;
+
+            for (int j = 0; j < map.GetLength(1); j++)
+            {
+                if (map[map.GetLength(0) - 1, j] == '@')
+                {
+                    anyArrivedEnemy = true;
+                }
+            }
+
+            if (anyArrivedEnemy)
+            {
+                gameRunning = false;
+                Console.Clear();
+                Console.WriteLine("   ____    _    __  __ _____");
+                Console.WriteLine("  / ___|  / \\  |  \\/  | ____|");
+                Console.WriteLine(" | |  _  / _ \\ | |\\/| |  _|");
+                Console.WriteLine(" | |_| |/ ___ \\| |  | | |___");
+                Console.WriteLine("  \\____/_/   \\_\\_|  |_|_____|");
+                Console.WriteLine();
+                Console.WriteLine("   ___  _   _____ _____");
+                Console.WriteLine("  / _ \\| | | ____|  _  |");
+                Console.WriteLine(" | | | | | |  _| | |_) |");
+                Console.WriteLine(" | |_| | |_| |___|  _ <");
+                Console.WriteLine("  \\___/ \\___/|_____|_| \\_|");
             }
         }
         static void Main(string[] args)
         {
+            Console.ForegroundColor = ConsoleColor.Green;
             sw.Start();
             GenerateMap();
             GenerateEnemy();
@@ -175,20 +229,31 @@ namespace SpaceInvaders
             
             while (gameRunning)
             {
-                ConsoleKeyInfo keyInfo = Console.ReadKey(true);
+                if (Console.KeyAvailable)
+                {
+                    ConsoleKeyInfo keyInfo = Console.ReadKey(true);
 
-                if (keyInfo.Key == ConsoleKey.D)
-                {
-                    MovePlayerLeft();
+                    if (keyInfo.Key == ConsoleKey.D)
+                    {
+                        MovePlayerLeft();
+                    }
+                    else if (keyInfo.Key == ConsoleKey.A)
+                    {
+                        MovePlayerRight();
+                    }
+                    else if (keyInfo.Key == ConsoleKey.Spacebar)
+                    {
+                        PlayerAttack();
+                    }
                 }
-                else if (keyInfo.Key == ConsoleKey.A)
+
+                if (sw.ElapsedMilliseconds % 1500 == 0)
                 {
-                    MovePlayerRight();
+                    MoveEnemy();
                 }
-                else if (keyInfo.Key == ConsoleKey.Spacebar)
-                {
-                    Bullet();
-                }
+
+                CheckGameWinning();
+                CheckGameLosing();
             }
         }
 
