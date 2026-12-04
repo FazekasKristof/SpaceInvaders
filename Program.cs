@@ -89,14 +89,8 @@ namespace SpaceInvaders
                 Console.Clear();
                 Console.WriteLine("Enter a value for bullet speed!");
                 Console.WriteLine("The default is 100ms.");
-                Console.WriteLine("Type 0 for default value!");
                 Console.Write("Value: ");
                 bulletSpeed = Convert.ToInt32(Console.ReadLine());
-
-                if (bulletSpeed == 0)
-                {
-                    bulletSpeed = 100;
-                }
 
                 Console.Clear();
                 Console.WriteLine("Enter a value for barricade gap!");
@@ -341,6 +335,7 @@ namespace SpaceInvaders
             {
                 sw.Reset();
                 gameRunning = true;
+                bulletSpeed = 100;
                 SelectDifficulty();
                 sw.Start();
                 GenerateBarricade(barricadeGap);
