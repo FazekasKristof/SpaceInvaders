@@ -7,6 +7,7 @@ namespace SpaceInvaders
         static Stopwatch sw = new Stopwatch();
         static char[,] map = new char[10, 45];
         static char[] playerLayer = new char[45];
+        static bool again = true;
         static bool gameRunning = true;
         static int bulletSpeed = 100;
         static int barricadeGap = 1;
@@ -73,7 +74,14 @@ namespace SpaceInvaders
                 Console.WriteLine("Yes (y) or No (n)?");
                 Console.Write("Answer: ");
                 answer = Console.ReadLine();
-                answer.ToLower();
+                answer = answer.ToLower();
+                
+                if (answer != "n" || answer != "y")
+                {
+                    Console.WriteLine("Invalid value!");
+                    Console.WriteLine("Try again!");
+                }
+
             } while (answer != "y" && answer != "n");
 
             if (answer == "y")
@@ -267,7 +275,9 @@ namespace SpaceInvaders
                 Console.WriteLine("  \\ \\ /\\ / / | | |  \\| |");
                 Console.WriteLine("   \\ V  V /| |_| | |\\  |");
                 Console.WriteLine("    \\_/\\_/  \\___/|_| \\_|");
+                PlayAgain();
             }
+
         }
         static void CheckGameLosing()
         {
@@ -296,47 +306,79 @@ namespace SpaceInvaders
                 Console.WriteLine(" | | | | | |  _| | |_) |");
                 Console.WriteLine(" | |_| | |_| |___|  _ <");
                 Console.WriteLine("  \\___/ \\___/|_____|_| \\_|");
+                PlayAgain();
             }
+
+        }
+        static void PlayAgain()
+        {
+            string answer;
+
+            do
+            {
+                Console.WriteLine();
+                Console.WriteLine("Do you want to play again?");
+                Console.WriteLine("Yes (y), No (n)");
+                Console.Write("Answer: ");
+                answer = Console.ReadLine();
+                answer = answer.ToLower();
+
+                if (answer == "n")
+                {
+                    again = false;
+                    Console.WriteLine("Thanks for playing!");
+                    Thread.Sleep(500);
+                }
+
+                Console.Clear();
+
+            } while (answer != "n" && answer != "y");
         }
         static void Main(string[] args)
         {
             Console.ForegroundColor = ConsoleColor.Green;
-            SelectDifficulty();
-            sw.Start();
-            GenerateBarricade(barricadeGap);
-            GeneratePlayer();
-            DisplayMap();
-            DisplayPlayer();
-            
-            while (gameRunning)
+            while (again)
             {
-                if (Console.KeyAvailable)
+                sw.Reset();
+                gameRunning = true;
+                SelectDifficulty();
+                sw.Start();
+                GenerateBarricade(barricadeGap);
+                GeneratePlayer();
+                DisplayMap();
+                DisplayPlayer();
+
+                while (gameRunning)
                 {
-                    ConsoleKeyInfo keyInfo = Console.ReadKey(true);
+                    if (Console.KeyAvailable)
+                    {
+                        ConsoleKeyInfo keyInfo = Console.ReadKey(true);
 
-                    if (keyInfo.Key == ConsoleKey.D)
-                    {
-                        MovePlayerLeft();
+                        if (keyInfo.Key == ConsoleKey.D)
+                        {
+                            MovePlayerLeft();
+                        }
+                        else if (keyInfo.Key == ConsoleKey.A)
+                        {
+                            MovePlayerRight();
+                        }
+                        else if (keyInfo.Key == ConsoleKey.Spacebar)
+                        {
+                            PlayerAttack(bulletSpeed);
+                        }
                     }
-                    else if (keyInfo.Key == ConsoleKey.A)
+
+                    if (sw.ElapsedMilliseconds % 1500 == 0)
                     {
-                        MovePlayerRight();
+                        MoveEnemy();
                     }
-                    else if (keyInfo.Key == ConsoleKey.Spacebar)
-                    {
-                        PlayerAttack(bulletSpeed);
-                    }
+
+                    CheckGameWinning();
+                    CheckGameLosing();
                 }
-
-                if (sw.ElapsedMilliseconds % 1500 == 0)
-                {
-                    MoveEnemy();
-                }
-
-                CheckGameWinning();
-                CheckGameLosing();
             }
-            Console.Read();
+
+            Environment.Exit(0);
         }
 
     }
