@@ -8,6 +8,8 @@ namespace SpaceInvaders
         static char[,] map = new char[10, 45];
         static char[] playerLayer = new char[45];
         static bool gameRunning = true;
+        static int bulletSpeed = 100;
+        static int barricadeGap = 1;
         static void GeneratePlayer()
         {
             for (int i = 0; i < playerLayer.Length; i++)
@@ -59,6 +61,43 @@ namespace SpaceInvaders
             } while (enemyMultiplier < 0);
 
             Console.Clear();
+            SelectCheats(enemyMultiplier);
+        }
+        static void SelectCheats(int enemyMultiplier)
+        {
+            string answer;
+
+            do
+            {
+                Console.WriteLine("Do you want enable cheats?");
+                Console.WriteLine("Yes (y) or No (n)?");
+                Console.Write("Answer: ");
+                answer = Console.ReadLine();
+                answer.ToLower();
+            } while (answer != "y" && answer != "n");
+
+            if (answer == "y")
+            {
+                Console.Clear();
+                Console.WriteLine("Enter a value for bullet speed!");
+                Console.WriteLine("The default is 100ms.");
+                Console.WriteLine("Type 0 for default value!");
+                Console.Write("Value: ");
+                bulletSpeed = Convert.ToInt32(Console.ReadLine());
+
+                if (bulletSpeed == 0)
+                {
+                    bulletSpeed = 100;
+                }
+
+                Console.Clear();
+                Console.WriteLine("Enter a value for barricade gap!");
+                Console.WriteLine("The default is 1");
+                Console.Write("Value: ");
+                barricadeGap = Convert.ToInt32(Console.ReadLine());
+            }
+
+            Console.Clear();
             GenerateMap();
             GenerateEnemy(enemyMultiplier);
         }
@@ -90,11 +129,11 @@ namespace SpaceInvaders
                 }
             }
         }
-        static void GenerateBaricade()
+        static void GenerateBarricade(int barricadeGap)
         {
             for (int j = 7; j < map.GetLength(1) - 7; j++)
             {
-                if (j % 5 == 0)
+                if (j % (5 * barricadeGap) == 0)
                 {
                     map[(map.GetLength(0) - 1), j] = ' ';
                 }
@@ -115,7 +154,7 @@ namespace SpaceInvaders
                 Console.WriteLine();
             }
         }
-        static void PlayerAttack()
+        static void PlayerAttack(int bulletSpeed)
         {
             int playerPostion = -1;
             for (int i = playerLayer.Length - 1; i >= 0; i--)
@@ -133,7 +172,7 @@ namespace SpaceInvaders
                     Console.SetCursorPosition(playerPostion, i - 1);
                     Console.Write('|');
                     map[i - 1, playerPostion] = ' ';
-                    Thread.Sleep(100);
+                    Thread.Sleep(bulletSpeed);
                     Console.SetCursorPosition(playerPostion, i - 1);
                     Console.Write(' ');
                 }
@@ -264,7 +303,7 @@ namespace SpaceInvaders
             Console.ForegroundColor = ConsoleColor.Green;
             SelectDifficulty();
             sw.Start();
-            GenerateBaricade();
+            GenerateBarricade(barricadeGap);
             GeneratePlayer();
             DisplayMap();
             DisplayPlayer();
@@ -285,7 +324,7 @@ namespace SpaceInvaders
                     }
                     else if (keyInfo.Key == ConsoleKey.Spacebar)
                     {
-                        PlayerAttack();
+                        PlayerAttack(bulletSpeed);
                     }
                 }
 
