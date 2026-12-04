@@ -5,7 +5,6 @@ namespace SpaceInvaders
     internal class Program
     {
         static Stopwatch sw = new Stopwatch();
-        static Random r = new Random();
         static char[,] map = new char[10, 45];
         static char[] playerLayer = new char[45];
         static bool gameRunning = true;
@@ -17,6 +16,51 @@ namespace SpaceInvaders
             }
 
             playerLayer[Convert.ToInt32((playerLayer.Length / 2))] = 'A';
+        }
+        static void SelectDifficulty()
+        {
+            int difficulty = -1;
+            int enemyMultiplier = 0;
+            
+            do
+            {
+                Console.WriteLine("Select difficulty!");
+                Console.WriteLine("Easy (0), Medium (1), Normal (2), Hard (3), Extreme (4)");
+                Console.Write("Type the difficulty number: ");
+                difficulty = Convert.ToInt32(Console.ReadLine());
+
+                switch (difficulty)
+                {
+                    case 0:
+                        enemyMultiplier = 2;
+                        break;
+                    case 1:
+                        enemyMultiplier = 3;
+                        break;
+                    case 2:
+                        enemyMultiplier = 4;
+                        break;
+                    case 3:
+                        enemyMultiplier = 5;
+                        break;
+                    case 4:
+                        enemyMultiplier = 6;
+                        break;
+                    default:
+                        enemyMultiplier = -1;
+                        break;
+                }
+
+                if (enemyMultiplier == -1)
+                {
+                    Console.WriteLine("Invalid value!");
+                    Console.WriteLine("Try again!");
+                }
+            } while (enemyMultiplier < 0);
+
+            Console.Clear();
+            GenerateMap();
+            GenerateEnemy(enemyMultiplier);
         }
         static void DisplayPlayer()
         {
@@ -36,10 +80,9 @@ namespace SpaceInvaders
                 }
             }
         }
-        static void GenerateEnemy()
+        static void GenerateEnemy(int enemyMultiplier)
         {
-            int sorokSzama = r.Next(3, 6);
-            for (int i = 1; i < sorokSzama; i++)
+            for (int i = 1; i <= enemyMultiplier; i++)
             {
                 for (int j = 7; j < map.GetLength(1) - 7; j++)
                 {
@@ -219,9 +262,8 @@ namespace SpaceInvaders
         static void Main(string[] args)
         {
             Console.ForegroundColor = ConsoleColor.Green;
+            SelectDifficulty();
             sw.Start();
-            GenerateMap();
-            GenerateEnemy();
             GenerateBaricade();
             GeneratePlayer();
             DisplayMap();
@@ -255,6 +297,7 @@ namespace SpaceInvaders
                 CheckGameWinning();
                 CheckGameLosing();
             }
+            Console.Read();
         }
 
     }
