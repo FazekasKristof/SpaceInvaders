@@ -135,7 +135,7 @@ namespace SpaceInvaders
         {
             for (int j = 7; j < map.GetLength(1) - 7; j++)
             {
-                if (j % (5 * barricadeGap) == 0)
+                if (j % 5 <= barricadeGap - 1)
                 {
                     map[(map.GetLength(0) - 1), j] = ' ';
                 }
